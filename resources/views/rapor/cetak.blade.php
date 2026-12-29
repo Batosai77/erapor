@@ -151,16 +151,16 @@
                     <p class="text-slate-500">Hadir</p>
                     <p class="text-lg font-bold text-emerald-700">{{ $hadir }} Hari</p>
                 </div>
-                <div class="border border-slate-200 p-2.5 rounded-lg">
+                {{-- <div class="border border-slate-200 p-2.5 rounded-lg">
                     <p class="text-slate-500">Sakit</p>
                     <p class="text-lg font-bold text-blue-700">{{ $sakit }} Hari</p>
                 </div>
                 <div class="border border-slate-200 p-2.5 rounded-lg">
                     <p class="text-slate-500">Izin</p>
                     <p class="text-lg font-bold text-amber-700">{{ $izin }} Hari</p>
-                </div>
+                </div> --}}
                 <div class="border border-slate-200 p-2.5 rounded-lg">
-                    <p class="text-slate-500">Tanpa Keterangan</p>
+                    <p class="text-slate-500">Tidak Hadir (Alpa)</p>
                     <p class="text-lg font-bold text-red-700">{{ $alfa }} Hari</p>
                 </div>
             </div>

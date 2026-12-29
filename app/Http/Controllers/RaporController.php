@@ -58,19 +58,9 @@ class RaporController extends Controller
             ->where('status', 'Hadir')
             ->count();
 
-        $sakit = Absensi::where('santri_id', $id)
-            ->where('semester_id', $semesterAktif->id)
-            ->where('status', 'Sakit')
-            ->count();
-
-        $izin = Absensi::where('santri_id', $id)
-            ->where('semester_id', $semesterAktif->id)
-            ->where('status', 'Izin')
-            ->count();
-
         $alfa = Absensi::where('santri_id', $id)
             ->where('semester_id', $semesterAktif->id)
-            ->where('status', 'Alfa')
+            ->where('status', 'Alpa')
             ->count();
 
         // Persentase Kehadiran
@@ -82,8 +72,6 @@ class RaporController extends Controller
             'iqraTerakhir',
             'hafalanList',
             'hadir',
-            'sakit',
-            'izin',
             'alfa',
             'persentaseKehadiran'
         ));

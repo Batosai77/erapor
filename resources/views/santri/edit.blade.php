@@ -1,12 +1,4 @@
-<!DOCTYPE html>
-<html lang="id" class="h-full bg-slate-50">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Santri - TPQ Al-Ishlah</title>
-    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
-</head>
-<body class="bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
+<x-layouts.app title="Edit Santri - TPQ AL-ishlah">
     <div class="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
         <h2 class="text-2xl font-bold text-slate-800 mb-6">Ubah Identitas Santri</h2>
 
@@ -74,5 +66,4 @@
             </div>
         </form>
     </div>
-</body>
-</html>
+</x-layouts.app>
