@@ -5,10 +5,12 @@
             <h1 class="text-2xl font-bold text-slate-800">Data Master Santri</h1>
             <p class="text-sm text-slate-500">Kelola informasi identitas aktif santri TPQ Al-Ishlah</p>
         </div>
-        <a href="{{ url('/santri/create') }}"
-            class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow-sm transition">
-            + Tambah Data Santri
-        </a>
+        @if (Auth::check() && Auth::user()->role === 'Admin')
+            <a href="{{ url('/santri/create') }}"
+                class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow-sm transition">
+                + Tambah Data Santri
+            </a>
+        @endif
     </div>
 
     <!-- Notifikasi Sukses -->
@@ -50,17 +52,30 @@
                                     {{ $santri->status_aktif }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4 text-center space-x-3">
-                                <a href="{{ url('/santri/' . $santri->id_santri . '/edit') }}"
-                                    class="text-amber-600 hover:text-amber-800 font-semibold">Edit</a>
-                                <form action="{{ url('/santri/' . $santri->id_santri) }}" method="POST"
-                                    class="inline-block"
-                                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus santri ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                        class="text-red-600 hover:text-red-800 font-semibold">Hapus</button>
-                                </form>
+                            @php
+                                $isAdmin = Auth::check() && Auth::user()->role === 'Admin';
+                            @endphp
+
+                            <td class="px-6 py-4 text-center space-x-3 whitespace-nowrap">
+                                @if ($isAdmin)
+                                    <a href="{{ url('/santri/' . $santri->id_santri . '/edit') }}"
+                                        class="text-amber-600 hover:text-amber-800 font-semibold">Edit</a>
+                                    <form action="{{ url('/santri/' . $santri->id_santri) }}" method="POST"
+                                        class="inline-block"
+                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus santri ini?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                            class="text-red-600 hover:text-red-800 font-semibold">Hapus</button>
+                                    </form>
+                                @else
+                                    <button type="button" disabled aria-disabled="true"
+                                        class="text-slate-300 font-semibold cursor-not-allowed"
+                                        title="Hanya Admin yang dapat mengedit data santri">Edit</button>
+                                    <button type="button" disabled aria-disabled="true"
+                                        class="text-slate-300 font-semibold cursor-not-allowed"
+                                        title="Hanya Admin yang dapat menghapus data santri">Hapus</button>
+                                @endif
                             </td>
                         </tr>
                     @empty
