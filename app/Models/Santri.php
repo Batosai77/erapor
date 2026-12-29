@@ -13,6 +13,8 @@ class Santri extends Model
 
     protected $fillable = [
         'nama_santri',
+        'nik',
+        'nisn',
         'jenis_kelamin',
         'nama_orang_tua',
         'tanggal_masuk',
