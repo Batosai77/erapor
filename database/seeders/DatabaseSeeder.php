@@ -94,7 +94,7 @@ class DatabaseSeeder extends Seeder
         // 5. BUAT REKAM DATA AKADEMIK HARIAN (Iqra, Hafalan, & Absensi)
         $surahPendek = ['An-Nas', 'Al-Falaq', 'Al-Ikhlas', 'Al-Lahab', 'An-Nasr', 'Al-Kafirun'];
         $predikat = ['Belum Lancar', 'Lancar', 'Mumtaz'];
-        $statusAbsen = ['Hadir', 'Hadir', 'Hadir', 'Sakit', 'Izin', 'Hadir'];
+        $statusAbsen = ['Hadir', 'Hadir', 'Hadir', 'Alpa', 'Alpa', 'Hadir'];
 
         foreach ($santriObjects as $santri) {
             // Log 5 Hari Terakhir

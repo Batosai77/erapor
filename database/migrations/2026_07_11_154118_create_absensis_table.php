@@ -16,7 +16,8 @@ return new class extends Migration
         $table->foreignId('santri_id')->constrained('santris', 'id_santri')->onDelete('cascade');
         $table->foreignId('semester_id')->constrained('semesters')->onDelete('cascade');
         $table->date('tanggal');
-        $table->enum('status', ['Hadir', 'Sakit', 'Izin', 'Alpa']);
+        $table->enum('status', ['Hadir', 'Alpa']);
+        $table->longText('keterangan')->nullable();
         $table->timestamps();
     });
 }

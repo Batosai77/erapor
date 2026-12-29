@@ -12,7 +12,8 @@ class Absensi extends Model
         'santri_id',
         'semester_id',
         'tanggal',
-        'status'
+        'status',
+        'keterangan'
     ];
 
     public function santri(): BelongsTo

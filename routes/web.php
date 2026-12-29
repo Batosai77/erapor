@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AbsensiController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
@@ -49,4 +50,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/guru/{id}/edit', [GuruController::class, 'edit']);
     Route::put('/guru/{id}', [GuruController::class, 'update']);
     Route::delete('/guru/{id}', [GuruController::class, 'destroy']);
+
+    // 6. MODUL DATA ABSENSI
+    Route::prefix('absensi')->name('absensi.')->group(function () {
+        Route::get('/', [AbsensiController::class, 'index'])->name('index');
+        Route::get('/create', [AbsensiController::class, 'create'])->name('create');
+        Route::post('/', [AbsensiController::class, 'store'])->name('store');
+        Route::get('/{absensi}/edit', [AbsensiController::class, 'edit'])->name('edit');
+        Route::put('/{absensi}', [AbsensiController::class, 'update'])->name('update');
+        Route::delete('/{absensi}', [AbsensiController::class, 'destroy'])->name('destroy');
+    });
 });
