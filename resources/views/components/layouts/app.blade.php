@@ -18,7 +18,7 @@
             <div class="flex-1 flex flex-col justify-between overflow-y-auto p-4">
                 <nav class="space-y-1">
                     @php
-                        $menus = [
+                        $menus = array_filter([
                             ['label' => 'Dashboard', 'url' => '/dashboard'],
                             ['label' => 'Data Santri', 'url' => '/santri'],
                             Auth::check() && Auth::user()->role === 'Admin'
@@ -27,7 +27,7 @@
                             ['label' => 'Absensi', 'url' => '/absensi'],
                             ['label' => 'Monitoring', 'url' => '/monitoring'],
                             ['label' => 'Cetak Rapor', 'url' => '/rapor'],
-                        ];
+                        ]);
                     @endphp
 
                     @foreach ($menus as $menu)
