@@ -37,31 +37,31 @@
 
             <!-- BLOK FORM MEMBACA IQRA (Aktif secara default) -->
             <div id="form_iqra" class="space-y-5">
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700">Jilid Buku</label>
-                        <select name="jilid"
-                            class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
-                            <option value="Jilid 1">Jilid 1</option>
-                            <option value="Jilid 2">Jilid 2</option>
-                            <option value="Jilid 3">Jilid 3</option>
-                            <option value="Jilid 4">Jilid 4</option>
-                            <option value="Jilid 5">Jilid 5</option>
-                            <option value="Jilid 6">Jilid 6</option>
-                            <option value="Al-Quran">Al-Qur'an</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700">Halaman</label>
-                        <input type="text" name="halaman" placeholder="Contoh: Hal. 15"
-                            class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
-                    </div>
-                </div>
+                <select id="jilid" name="jilid" required>
+                    <option value="">Pilih Jilid</option>
+                    <option value="1" @selected(old('jilid') === '1')>Iqra 1</option>
+                    <option value="2" @selected(old('jilid') === '2')>Iqra 2</option>
+                    <option value="3" @selected(old('jilid') === '3')>Iqra 3</option>
+                    <option value="4" @selected(old('jilid') === '4')>Iqra 4</option>
+                    <option value="5" @selected(old('jilid') === '5')>Iqra 5</option>
+                    <option value="6" @selected(old('jilid') === '6')>Iqra 6</option>
+                    <option value="alquran" @selected(old('jilid') === 'alquran')>Al-Qur'an (604 hal)</option>
+                </select>
+
+                <select id="halaman" name="halaman" required>
+                    <option value="">Pilih Halaman</option>
+                </select>
 
                 <div>
                     <label class="block text-sm font-medium text-slate-700">Catatan Evaluasi / Kelancaran</label>
-                    <textarea name="catatan_keterangan" rows="2" placeholder="Contoh: Makhraj huruf hijaiyah sudah lancar, lanjutkan."
-                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm"></textarea>
+                    <select name="catatan_keterangan"
+                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                        <option value="Belum Lancar">❌ Belum Lancar</option>
+                        <option value="Lancar">✔️ Lancar</option>
+                        <option value="Mumtaz">⭐️ Mumtaz</option>
+                    </select>
+                    {{-- <textarea name="catatan_keterangan" rows="2" placeholder="Contoh: Makhraj huruf hijaiyah sudah lancar, lanjutkan."
+                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm"></textarea> --}}
                 </div>
             </div>
 
@@ -113,5 +113,42 @@
                 inputSurah.required = true;
             }
         }
+
+        (() => {
+            const maxHalamanMap = {
+                '1': 40,
+                '2': 40,
+                '3': 40,
+                '4': 40,
+                '5': 40,
+                '6': 44,
+                'alquran': 604,
+            };
+
+            const jilidSelect = document.getElementById('jilid');
+            const halamanSelect = document.getElementById('halaman');
+            const oldHalaman = @json(old('halaman'));
+
+            function renderHalaman(jilidValue, selectedValue = '') {
+                const max = maxHalamanMap[jilidValue] || 0;
+                halamanSelect.innerHTML = '<option value="">Pilih Halaman</option>';
+
+                for (let i = 1; i <= max; i++) {
+                    const option = document.createElement('option');
+                    option.value = String(i);
+                    option.textContent = `Halaman ${i}`;
+                    if (String(selectedValue) === String(i)) {
+                        option.selected = true;
+                    }
+                    halamanSelect.appendChild(option);
+                }
+            }
+
+            jilidSelect.addEventListener('change', (e) => renderHalaman(e.target.value));
+
+            if (jilidSelect.value) {
+                renderHalaman(jilidSelect.value, oldHalaman);
+            }
+        })();
     </script>
 </x-layouts.app>
