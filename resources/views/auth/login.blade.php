@@ -55,10 +55,6 @@
                     </button>
                 </div>
             </form>
-
-            <div class="mt-6 text-center">
-                <p class="text-xs text-slate-400">Gunakan akun guru contoh: <span class="font-semibold text-slate-600">ustahmad</span> dengan sandi: <span class="font-semibold text-slate-600">password123</span></p>
-            </div>
         </div>
     </div>
 </body>
