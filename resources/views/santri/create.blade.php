@@ -2,65 +2,103 @@
     <div class="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
         <h2 class="text-2xl font-bold text-slate-800 mb-6">Tambah Data Santri Baru</h2>
 
-        @if($errors->any())
+        @if ($errors->any())
             <div class="mb-5 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded-r-lg">
-                Periksa kembali isian formulir Anda.
+                <p class="font-semibold mb-1">Periksa kembali isian formulir Anda:</p>
+                <ul class="list-disc list-inside space-y-0.5">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
 
         <form action="{{ url('/santri') }}" method="POST" class="space-y-5">
             @csrf
+
             <div>
                 <label class="block text-sm font-medium text-slate-700">Nama Lengkap Santri</label>
-                <input type="text" name="nama_santri" required class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                <input type="text" name="nama_santri" value="{{ old('nama_santri') }}" required
+                    class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">NIK (16 Digit)</label>
+                    <input type="text" name="nik" id="nik" value="{{ old('nik', $santri->nik ?? '') }}"
+                        maxlength="16" minlength="16" inputmode="numeric" pattern="[0-9]{16}" autocomplete="off"
+                        placeholder="Contoh: 3328051509170003"
+                        oninput="this.value = this.value.replace(/\D+/g, '').slice(0, 16)"
+                        onpaste="event.preventDefault(); const t = (event.clipboardData || window.clipboardData).getData('text').replace(/\D+/g, '').slice(0, 16); this.value = t;"
+                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+                        required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">NISN (Opsional)</label>
+                    <input type="text" name="nisn" value="{{ old('nisn') }}" maxlength="20" inputmode="numeric"
+                        placeholder="Contoh: 075920220037"
+                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-slate-700">Jenis Kelamin</label>
-                    <select name="jenis_kelamin" required class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
-                        <option value="L">Laki-laki</option>
-                        <option value="P">Perempuan</option>
+                    <select name="jenis_kelamin" required
+                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                        <option value="L" @selected(old('jenis_kelamin', 'L') === 'L')>Laki-laki</option>
+                        <option value="P" @selected(old('jenis_kelamin') === 'P')>Perempuan</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-700">Tanggal Masuk</label>
-                    <input type="date" name="tanggal_masuk" required class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                    <input type="date" name="tanggal_masuk" value="{{ old('tanggal_masuk', now()->toDateString()) }}"
+                        required
+                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
                 </div>
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-slate-700">Nama Orang Tua / Wali</label>
-                <input type="text" name="nama_orang_tua" required class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                <input type="text" name="nama_orang_tua" value="{{ old('nama_orang_tua') }}" required
+                    class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-slate-700">Pembagian Kelas</label>
-                    <select name="kelas_id" required class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
-                        @foreach($kelases as $kelas)
-                            <option value="{{ $kelas->id }}">{{ $kelas->nama_kelas }}</option>
+                    <select name="kelas_id" required
+                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                        @foreach ($kelases as $kelas)
+                            <option value="{{ $kelas->id }}" @selected((string) old('kelas_id') === (string) $kelas->id)>
+                                {{ $kelas->nama_kelas }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-slate-700">Status Aktif</label>
-                    <select name="status_aktif" required class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
-                        <option value="Aktif">Aktif</option>
-                        <option value="Lulus">Lulus</option>
-                        <option value="Keluar">Keluar</option>
+                    <select name="status_aktif" required
+                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                        <option value="Aktif" @selected(old('status_aktif', 'Aktif') === 'Aktif')>Aktif</option>
+                        <option value="Lulus" @selected(old('status_aktif') === 'Lulus')>Lulus</option>
+                        <option value="Keluar" @selected(old('status_aktif') === 'Keluar')>Keluar</option>
                     </select>
                 </div>
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-slate-700">Alamat Rumah Lengkap</label>
-                <textarea name="alamat" required rows="3" class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm"></textarea>
+                <textarea name="alamat" required rows="3"
+                    class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">{{ old('alamat') }}</textarea>
             </div>
 
             <div class="flex justify-end space-x-3 pt-4">
-                <a href="{{ url('/santri') }}" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg transition">Batal</a>
-                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition font-semibold">Simpan Santri</button>
+                <a href="{{ url('/santri') }}"
+                    class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg transition">Batal</a>
+                <button type="submit"
+                    class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg transition">Simpan
+                    Santri</button>
             </div>
         </form>
     </div>
