@@ -47,8 +47,10 @@
                         <label for="remember" class="ml-2 block text-sm text-slate-600">Remember me</label>
                     </div>
                     <div class="text-sm">
-                        <a href="#" class="font-medium text-emerald-600 hover:text-emerald-500">Forgot
-                            Password?</a>
+                        <a href="{{ route('password.request') }}"
+                            class="font-medium text-emerald-600 hover:text-emerald-500">
+                            Forgot Password?
+                        </a>
                     </div>
                 </div>
 

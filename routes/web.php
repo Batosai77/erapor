@@ -1,13 +1,15 @@
 <?php
 
 use App\Http\Controllers\AbsensiController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AcademicController;
+use App\Http\Controllers\NewPasswordController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\SantriController;
-use App\Http\Controllers\AcademicController;
-use App\Http\Controllers\RaporController;
 use App\Http\Controllers\GuruController;
+use App\Http\Controllers\PasswordResetLinkController;
+use App\Http\Controllers\RaporController;
+use App\Http\Controllers\SantriController;
+use Illuminate\Support\Facades\Route;
 
 // Pengunjung awal otomatis diarahkan ke halaman login
 Route::redirect('/', '/login');
@@ -16,6 +18,18 @@ Route::redirect('/', '/login');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])
+        ->name('password.request');
+
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])
+        ->name('password.reset');
+
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])
+        ->name('password.store');
 });
 
 // Kelompok rute yang wajib login terlebih dahulu (Auth)
