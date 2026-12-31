@@ -22,15 +22,18 @@ class AuthController extends Controller
         ]);
 
         // Coba autentikasi menggunakan username & password
-        if (Auth::attempt($credentials, $request->remember)) {
+        if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+
             return redirect()->intended('dashboard');
         }
 
         // Jika salah, kembali ke form dengan pesan eror
-        return back()->withErrors([
-            'username' => 'Username atau password yang Anda masukkan salah.',
-        ])->onlyInput('username');
+        return back()
+            ->withErrors([
+                'username' => 'Username atau password yang Anda masukkan salah.',
+            ])
+            ->onlyInput('username', 'remember');
     }
 
     // Mengeluarkan pengguna (Log out)
@@ -39,6 +42,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
         return redirect('/login');
     }
 }
