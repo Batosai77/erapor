@@ -1,24 +1,54 @@
 <x-layouts.app title="Data Santri - TPQ Al-Ishlah">
+    @php
+        $isAdmin = Auth::check() && Auth::user()->role === 'Admin';
+    @endphp
+
     <!-- Header -->
-    <div class="flex justify-between items-center pb-5 border-b border-slate-200">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-5 border-b border-slate-200">
         <div>
             <h1 class="text-2xl font-bold text-slate-800">Data Master Santri</h1>
             <p class="text-sm text-slate-500">Kelola informasi identitas aktif santri TPQ Al-Ishlah</p>
         </div>
-        @if (Auth::check() && Auth::user()->role === 'Admin')
-            <a href="{{ url('/santri/create') }}"
-                class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow-sm transition">
-                + Tambah Data Santri
-            </a>
+
+        @if ($isAdmin)
+            <div class="flex flex-wrap items-center gap-3">
+                <form action="{{ route('santri.import') }}" method="POST" enctype="multipart/form-data"
+                    class="flex flex-wrap items-center gap-2 bg-white px-3 py-1.5 border border-slate-200 rounded-lg shadow-sm">
+                    @csrf
+                    <input type="file" name="file_excel" accept=".xlsx,.xls,.csv" required
+                        class="block w-48 sm:w-56 text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-medium file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                    <button type="submit"
+                        class="inline-flex items-center px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium rounded-md transition">
+                        Import Excel
+                    </button>
+                </form>
+
+                <a href="{{ url('/santri/create') }}"
+                    class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow-sm transition">
+                    + Tambah Data Santri
+                </a>
+            </div>
         @endif
     </div>
 
-    <!-- Notifikasi Sukses -->
+    <!-- Notifikasi Sukses / Error -->
     @if (session('success'))
         <div class="mt-4 p-4 bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 text-sm rounded-r-lg">
             {{ session('success') }}
         </div>
     @endif
+
+    @if (session('error'))
+        <div class="mt-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded-r-lg">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @error('file_excel')
+        <div class="mt-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm rounded-r-lg">
+            {{ $message }}
+        </div>
+    @enderror
 
     <!-- Tabel Data Santri -->
     <div class="mt-6 bg-white shadow-sm border border-slate-100 rounded-xl overflow-hidden">
@@ -27,6 +57,7 @@
                 <thead class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase">
                     <tr>
                         <th class="px-6 py-3">Nama Santri</th>
+                        <th class="px-6 py-3">NIK / NISN</th>
                         <th class="px-6 py-3">Gender</th>
                         <th class="px-6 py-3">Wali / Orang Tua</th>
                         <th class="px-6 py-3">Kelas</th>
@@ -38,6 +69,10 @@
                     @forelse($santris as $santri)
                         <tr class="hover:bg-slate-50/50">
                             <td class="px-6 py-4 font-semibold text-slate-800">{{ $santri->nama_santri }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-xs">
+                                <div><span class="text-slate-400">NIK:</span> {{ $santri->nik ?? '-' }}</div>
+                                <div><span class="text-slate-400">NISN:</span> {{ $santri->nisn ?? '-' }}</div>
+                            </td>
                             <td class="px-6 py-4">
                                 <span
                                     class="px-2 py-0.5 rounded text-xs font-medium {{ $santri->jenis_kelamin === 'L' ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700' }}">
@@ -45,17 +80,13 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4">{{ $santri->nama_orang_tua }}</td>
-                            <td class="px-6 py-4 text-slate-600">{{ $santri->kelas->nama_kelas }}</td>
+                            <td class="px-6 py-4 text-slate-600">{{ $santri->kelas->nama_kelas ?? '-' }}</td>
                             <td class="px-6 py-4">
                                 <span
                                     class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $santri->status_aktif === 'Aktif' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700' }}">
                                     {{ $santri->status_aktif }}
                                 </span>
                             </td>
-                            @php
-                                $isAdmin = Auth::check() && Auth::user()->role === 'Admin';
-                            @endphp
-
                             <td class="px-6 py-4 text-center space-x-3 whitespace-nowrap">
                                 @if ($isAdmin)
                                     <a href="{{ url('/santri/' . $santri->id_santri . '/edit') }}"
@@ -80,7 +111,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-8 text-center text-slate-400">Belum ada data santri aktif.
+                            <td colspan="7" class="px-6 py-8 text-center text-slate-400">
+                                Belum ada data santri aktif.
                             </td>
                         </tr>
                     @endforelse

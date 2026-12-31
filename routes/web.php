@@ -74,4 +74,6 @@ Route::middleware('auth')->group(function () {
         Route::put('/{absensi}', [AbsensiController::class, 'update'])->name('update');
         Route::delete('/{absensi}', [AbsensiController::class, 'destroy'])->name('destroy');
     });
+    Route::post('/santri/import', [SantriController::class, 'import'])
+        ->name('santri.import');
 });

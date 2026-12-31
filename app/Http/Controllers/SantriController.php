@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Santri;
+use App\Imports\SantriImport;
 use App\Models\Kelas;
+use App\Models\Santri;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
+use Throwable;
 
 class SantriController extends Controller
 {
@@ -12,6 +16,7 @@ class SantriController extends Controller
     public function index()
     {
         $santris = Santri::with('kelas')->orderBy('nama_santri', 'asc')->get();
+
         return view('santri.index', compact('santris'));
     }
 
@@ -19,6 +24,7 @@ class SantriController extends Controller
     public function create()
     {
         $kelases = Kelas::all();
+
         return view('santri.create', compact('kelases'));
     }
 
@@ -45,6 +51,7 @@ class SantriController extends Controller
     {
         $santri = Santri::findOrFail($id);
         $kelases = Kelas::all();
+
         return view('santri.edit', compact('santri', 'kelases'));
     }
 
@@ -75,5 +82,20 @@ class SantriController extends Controller
         $santri->delete();
 
         return redirect('/santri')->with('success', 'Data santri berhasil dihapus!');
+    }
+
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file_excel' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
+        ]);
+
+        try {
+            Excel::import(new SantriImport, $request->file('file_excel'));
+
+            return back()->with('success', 'Data santri (termasuk NIK & NISN) berhasil diimpor!');
+        } catch (Throwable $e) {
+            return back()->with('error', 'Gagal mengimpor data santri: '.$e->getMessage());
+        }
     }
 }
