@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -46,7 +45,7 @@
         <div class="text-center border-b-4 border-double border-slate-800 pb-4 mb-6">
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-wide uppercase">TAMAN PENDIDIKAN AL-QUR'AN (TPQ)</h1>
             <h2 class="text-3xl font-black text-emerald-800 tracking-wider">AL-ISHLAH</h2>
-            <p class="text-xs text-slate-500 mt-1 italic">Alamat: Kedungsugih, Kembaran, Banyumas, Jawa Tengah</p>
+            <p class="text-xs text-slate-500 mt-1 italic">Alamat: Kedungsugih, Pagerbarang, Tegal, Jawa Tengah 52462</p>
         </div>
 
         <div class="text-center mb-6">
@@ -62,6 +61,11 @@
                         <td class="w-24 font-semibold text-slate-500">Nama Santri</td>
                         <td class="w-4 text-center">:</td>
                         <td class="font-bold text-slate-800">{{ $santri->nama_santri }}</td>
+                    </tr>
+                    <tr>
+                        <td class="font-semibold text-slate-500">NIS / NISN</td>
+                        <td class="text-center">:</td>
+                        <td class="font-medium text-slate-800">{{ $santri->nisn ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td class="font-semibold text-slate-500">Jenis Kelamin</td>
@@ -178,10 +182,11 @@
                 <p class="text-slate-400 mt-1 italic">(Tandatangan & Nama Jelas)</p>
             </div>
             <div>
-                <p class="text-slate-500">Banyumas, {{ date('d F Y') }}</p>
+                <p class="text-slate-500">Tegal, {{ date('d F Y') }}</p>
                 <p class="font-bold text-slate-800 mb-16">Kepala TPQ Al-Ishlah</p>
-                <div class="w-48 border-b border-slate-800 mx-auto font-bold text-slate-900">Ustadz Ahmad, S.Pd.I</div>
-                <p class="text-slate-400 mt-1">NIP. TPQ-2026.01.008</p>
+                <div class="w-48 border-b border-slate-800 mx-auto font-bold text-slate-900">
+                    {{ $namaKepalaTpq ?? '..........................' }}
+                </div>
             </div>
         </div>
 
