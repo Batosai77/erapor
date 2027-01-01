@@ -1,6 +1,10 @@
 <x-layouts.app title="Monitoring Akademik - TPQ AL-Ishlah">
+    @php
+        $search = request('search', '');
+    @endphp
+
     <!-- Header -->
-    <div class="flex justify-between items-center pb-5 border-b border-slate-200">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-5 border-b border-slate-200">
         <div>
             <h1 class="text-2xl font-bold text-slate-800">Monitoring & Pencatatan Akademik</h1>
             <p class="text-sm text-slate-500">Rekam capaian setoran membaca Iqra/Al-Qur'an & hafalan harian santri</p>
@@ -9,6 +13,39 @@
             class="inline-flex items-center px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg shadow-sm transition">
             + Catat Setoran Harian
         </a>
+    </div>
+
+    <!-- Bar Pencarian -->
+    <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <form action="{{ url('/monitoring') }}" method="GET" class="flex flex-1 max-w-md items-center gap-2">
+            <div class="relative flex-1">
+                <input type="text" name="search" value="{{ $search }}"
+                    placeholder="Cari nama santri, jilid, surah/doa, atau status..."
+                    class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z"></path>
+                </svg>
+            </div>
+            <button type="submit"
+                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition">
+                Cari
+            </button>
+            @if ($search !== '')
+                <a href="{{ url('/monitoring') }}"
+                    class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-lg transition">
+                    Reset
+                </a>
+            @endif
+        </form>
+
+        @if ($search !== '')
+            <p class="text-xs text-slate-500">
+                Filter aktif: <span class="font-semibold text-slate-700">"{{ $search }}"</span>
+                (Iqra: {{ $iqraRecords->count() }}, Hafalan: {{ $hafalanRecords->count() }})
+            </p>
+        @endif
     </div>
 
     <!-- Notifikasi Sukses -->
@@ -53,8 +90,13 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-3 py-6 text-center text-slate-400">Belum ada catatan
-                                    membaca hari ini.</td>
+                                <td colspan="4" class="px-3 py-6 text-center text-slate-400">
+                                    @if ($search !== '')
+                                        Tidak ada catatan Iqra yang cocok dengan "{{ $search }}".
+                                    @else
+                                        Belum ada catatan membaca hari ini.
+                                    @endif
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -99,8 +141,13 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-3 py-6 text-center text-slate-400">Belum ada catatan
-                                    hafalan hari ini.</td>
+                                <td colspan="4" class="px-3 py-6 text-center text-slate-400">
+                                    @if ($search !== '')
+                                        Tidak ada catatan hafalan yang cocok dengan "{{ $search }}".
+                                    @else
+                                        Belum ada catatan hafalan hari ini.
+                                    @endif
+                                </td>
                             </tr>
                         @endforelse
                     </tbody>

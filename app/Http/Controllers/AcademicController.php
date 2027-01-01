@@ -15,21 +15,57 @@ use Illuminate\Validation\Rule;
 class AcademicController extends Controller
 {
     // Menampilkan Jurnal Monitoring Akademik
-    public function index()
+    public function index(Request $request)
     {
+        $search = trim((string) $request->input('search', ''));
         $semesterAktif = Semester::where('is_aktif', true)->first();
+
+        if (! $semesterAktif) {
+            return view('academic.index', [
+                'iqraRecords' => collect(),
+                'hafalanRecords' => collect(),
+                'semesterAktif' => null,
+            ]);
+        }
 
         $iqraRecords = NilaiIqra::with(['santri', 'guru'])
             ->where('semester_id', $semesterAktif->id)
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('jilid', 'like', "%{$search}%")
+                        ->orWhere('halaman', 'like', "%{$search}%")
+                        ->orWhere('catatan_keterangan', 'like', "%{$search}%")
+                        ->orWhereHas('santri', function ($santriQuery) use ($search) {
+                            $santriQuery->where('nama_santri', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('guru', function ($guruQuery) use ($search) {
+                            $guruQuery->where('username', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%");
+                        });
+                });
+            })
             ->orderBy('tanggal_input', 'desc')
             ->get();
 
         $hafalanRecords = NilaiHafalan::with(['santri', 'guru'])
             ->where('semester_id', $semesterAktif->id)
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nama_surah_atau_doa', 'like', "%{$search}%")
+                        ->orWhere('status_hafalan', 'like', "%{$search}%")
+                        ->orWhereHas('santri', function ($santriQuery) use ($search) {
+                            $santriQuery->where('nama_santri', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('guru', function ($guruQuery) use ($search) {
+                            $guruQuery->where('username', 'like', "%{$search}%")
+                                ->orWhere('email', 'like', "%{$search}%");
+                        });
+                });
+            })
             ->orderBy('tanggal_setor', 'desc')
             ->get();
 
-        return view('academic.index', compact('iqraRecords', 'hafalanRecords'));
+        return view('academic.index', compact('iqraRecords', 'hafalanRecords', 'semesterAktif'));
     }
 
     // Menampilkan Form Entri Nilai Baru
