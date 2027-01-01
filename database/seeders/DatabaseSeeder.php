@@ -2,13 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\Kelas;
-use App\Models\Semester;
-use App\Models\Santri;
-use App\Models\NilaiIqra;
-use App\Models\NilaiHafalan;
 use App\Models\Absensi;
+use App\Models\Kelas;
+use App\Models\NilaiHafalan;
+use App\Models\NilaiIqra;
+use App\Models\Santri;
+use App\Models\Semester;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -16,79 +16,129 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. BUAT AKUN PENGGUNA (1 Admin & 8 Guru sesuai skripsi Anda)
-        // Akun Admin
-        User::create([
-            'username' => 'admin_ishlah',
-            'email' => 'admin@tpqalishlah.com',
-            'role' => 'Admin',
-            'password' => Hash::make('password123'),
-        ]);
+        // 1. BUAT AKUN PENGGUNA (1 Admin & 8 Guru)
+        User::firstOrCreate(
+            ['email' => 'admin@tpqalishlah.com'],
+            [
+                'username' => 'admin_ishlah',
+                'role' => 'Admin',
+                'password' => Hash::make('password123'),
+            ]
+        );
 
-        // 8 Akun Guru Pengampu
         $namaGuru = [
             'Ust. Ahmad', 'Ustadzah Fatimah', 'Ust. Lukman', 'Ustadzah Aisyah',
-            'Ust. Ridwan', 'Ustadzah Aminah', 'Ust. Hanif', 'Ustadzah Khadijah'
+            'Ust. Ridwan', 'Ustadzah Aminah', 'Ust. Hanif', 'Ustadzah Khadijah',
         ];
 
         $guruList = [];
-        foreach ($namaGuru as $index => $nama) {
+        foreach ($namaGuru as $nama) {
             $username = strtolower(str_replace([' ', '.'], '', $nama));
-            $guruList[] = User::create([
-                'username' => $username,
-                'email' => $username . '@tpqalishlah.com',
-                'role' => 'Guru',
-                'password' => Hash::make('password123'),
-            ]);
+            $guruList[] = User::firstOrCreate(
+                ['email' => $username . '@tpqalishlah.com'],
+                [
+                    'username' => $username,
+                    'role' => 'Guru',
+                    'password' => Hash::make('password123'),
+                ]
+            );
         }
 
-        // 2. BUAT DATA KELAS (3 Tingkatan Kelas Utama)
-        $kelasA = Kelas::create(['nama_kelas' => 'Kelas Pemula (Jilid 1-2)']);
-        $kelasB = Kelas::create(['nama_kelas' => 'Kelas Menengah (Jilid 3-4)']);
-        $kelasC = Kelas::create(['nama_kelas' => 'Kelas Lanjutan (Jilid 5-AlQuran)']);
+        // 2. BUAT DATA KELAS (sesuai rombel pada Daftar_Santri (1).xlsx)
+        $namaKelasList = [
+            'Kelas 1',
+            'Kelas 2',
+            'Kelas 3',
+            'Kelas 4',
+            'Kelas Majlis Taklim',
+        ];
+
+        $kelasMap = [];
+        foreach ($namaKelasList as $namaKelas) {
+            $kelasMap[$namaKelas] = Kelas::firstOrCreate(['nama_kelas' => $namaKelas]);
+        }
 
         // 3. BUAT DATA SEMESTER
-        $semesterAktif = Semester::create([
-            'tahun_ajaran' => '2025/2026',
-            'semester' => 'Ganjil',
-            'is_aktif' => true
-        ]);
+        $semesterAktif = Semester::firstOrCreate(
+            ['tahun_ajaran' => '2025/2026', 'semester' => 'Ganjil'],
+            ['is_aktif' => true]
+        );
 
-        // 4. BUAT DATA SANTRI CONTOH (15 Santri menyebar di 3 kelas)
+        // 4. BUAT DATA SANTRI CONTOH (menggunakan nis, tempat_lahir, tanggal_lahir)
         $daftarSantri = [
-            // Kelas Pemula
-            ['nama' => 'Muhammad Al-Fatih', 'gender' => 'L', 'ortu' => 'Budi Santoso', 'kelas' => $kelasA->id],
-            ['nama' => 'Aisyah Humaira', 'gender' => 'P', 'ortu' => 'Hendra Wijaya', 'kelas' => $kelasA->id],
-            ['nama' => 'Rizky Ramadhan', 'gender' => 'L', 'ortu' => 'Agus Susanto', 'kelas' => $kelasA->id],
-            ['nama' => 'Siti Aminah', 'gender' => 'P', 'ortu' => 'Rahmat Hidayat', 'kelas' => $kelasA->id],
-            ['nama' => 'Yusuf Habibi', 'gender' => 'L', 'ortu' => 'Ahmad Fauzi', 'kelas' => $kelasA->id],
-            
-            // Kelas Menengah
-            ['nama' => 'Zahra Salsabila', 'gender' => 'P', 'ortu' => 'Dedi Kurniawan', 'kelas' => $kelasB->id],
-            ['nama' => 'Farhan Al-Ghifari', 'gender' => 'L', 'ortu' => 'Mulyadi', 'kelas' => $kelasB->id],
-            ['nama' => 'Khansa Nabila', 'gender' => 'P', 'ortu' => 'Tri Cahyo', 'kelas' => $kelasB->id],
-            ['nama' => 'Ibrahim Ali', 'gender' => 'L', 'ortu' => 'Ferry Setiawan', 'kelas' => $kelasB->id],
-            ['nama' => 'Najwa Shihab', 'gender' => 'P', 'ortu' => 'Syamsul Bahri', 'kelas' => $kelasB->id],
-
-            // Kelas Lanjutan
-            ['nama' => 'Salman Al-Farisi', 'gender' => 'L', 'ortu' => 'Ali Sastro', 'kelas' => $kelasC->id],
-            ['nama' => 'Fatimah Az-Zahra', 'gender' => 'P', 'ortu' => 'Hasan Basri', 'kelas' => $kelasC->id],
-            ['nama' => 'Ali Zainal Abidin', 'gender' => 'L', 'ortu' => 'Ridwan Kamil', 'kelas' => $kelasC->id],
-            ['nama' => 'Safira Maharani', 'gender' => 'P', 'ortu' => 'Eko Prasetyo', 'kelas' => $kelasC->id],
-            ['nama' => 'Bilal bin Rabah', 'gender' => 'L', 'ortu' => 'Umar Bakri', 'kelas' => $kelasC->id],
+            [
+                'nik' => '3328051205110001',
+                'nis' => '075920180002',
+                'nama_santri' => 'MUHAMAD USMAN EFENDI',
+                'tempat_lahir' => 'TEGAL',
+                'tanggal_lahir' => '2011-05-12',
+                'jenis_kelamin' => 'L',
+                'nama_orang_tua' => 'ABDUL KHOLIK',
+                'tanggal_masuk' => '2025-07-01',
+                'kelas_id' => $kelasMap['Kelas 4']->id,
+                'alamat' => 'KEDUNGSUGIH',
+                'status_aktif' => 'Aktif',
+            ],
+            [
+                'nik' => '3328050604170002',
+                'nis' => '075920210001',
+                'nama_santri' => 'FATHUL MAJID',
+                'tempat_lahir' => 'TEGAL',
+                'tanggal_lahir' => '2017-04-06',
+                'jenis_kelamin' => 'L',
+                'nama_orang_tua' => 'AHMAD SUBHAN',
+                'tanggal_masuk' => '2025-07-01',
+                'kelas_id' => $kelasMap['Kelas 3']->id,
+                'alamat' => 'KEDUNGSUGIH',
+                'status_aktif' => 'Aktif',
+            ],
+            [
+                'nik' => '3328057902030001',
+                'nis' => '075920210003',
+                'nama_santri' => 'RACHA BIMA PRATAMA',
+                'tempat_lahir' => 'TEGAL',
+                'tanggal_lahir' => '2017-09-17',
+                'jenis_kelamin' => 'L',
+                'nama_orang_tua' => 'ABDUL KHOLIK',
+                'tanggal_masuk' => '2025-07-01',
+                'kelas_id' => $kelasMap['Kelas 2']->id,
+                'alamat' => 'Kedungsugih',
+                'status_aktif' => 'Aktif',
+            ],
+            [
+                'nik' => '3328056707160003',
+                'nis' => '075920220004',
+                'nama_santri' => 'RIFAATUL AZKIA',
+                'tempat_lahir' => 'TEGAL',
+                'tanggal_lahir' => '2016-07-27',
+                'jenis_kelamin' => 'P',
+                'nama_orang_tua' => 'ABDUL KHOLIK',
+                'tanggal_masuk' => '2025-07-01',
+                'kelas_id' => $kelasMap['Kelas 1']->id,
+                'alamat' => 'KEDUNGSUGIH',
+                'status_aktif' => 'Aktif',
+            ],
+            [
+                'nik' => '3328051312150002',
+                'nis' => '075920220010',
+                'nama_santri' => 'MUHAMAD AL FATIH FIRDAUSI',
+                'tempat_lahir' => 'TEGAL',
+                'tanggal_lahir' => '2015-12-13',
+                'jenis_kelamin' => 'L',
+                'nama_orang_tua' => 'ABDUL KHOLIK',
+                'tanggal_masuk' => '2025-07-01',
+                'kelas_id' => $kelasMap['Kelas Majlis Taklim']->id,
+                'alamat' => 'JL. KH. Nawawi RT.04 RW.01 KEDUNGSUGIH',
+                'status_aktif' => 'Aktif',
+            ],
         ];
 
         $santriObjects = [];
         foreach ($daftarSantri as $data) {
-            $santriObjects[] = Santri::create([
-                'nama_santri' => $data['nama'],
-                'jenis_kelamin' => $data['gender'],
-                'nama_orang_tua' => $data['ortu'],
-                'tanggal_masuk' => '2025-07-01',
-                'kelas_id' => $data['kelas'],
-                'alamat' => 'Kedungsugih, RT 02 / RW 03, Purwokerto',
-                'status_aktif' => 'Aktif'
-            ]);
+            $santriObjects[] = Santri::updateOrCreate(
+                ['nik' => $data['nik']],
+                $data
+            );
         }
 
         // 5. BUAT REKAM DATA AKADEMIK HARIAN (Iqra, Hafalan, & Absensi)
@@ -97,39 +147,49 @@ class DatabaseSeeder extends Seeder
         $statusAbsen = ['Hadir', 'Hadir', 'Hadir', 'Alpa', 'Alpa', 'Hadir'];
 
         foreach ($santriObjects as $santri) {
-            // Log 5 Hari Terakhir
+            $santriId = $santri->id_santri ?? $santri->id;
+
             for ($i = 4; $i >= 0; $i--) {
-                $tanggal = date('Y-m-d', strtotime("-$i days"));
-                
-                // Input Absensi Harian
-                Absensi::create([
-                    'santri_id' => $santri->id_santri,
-                    'semester_id' => $semesterAktif->id,
-                    'tanggal' => $tanggal,
-                    'status' => $statusAbsen[array_rand($statusAbsen)]
-                ]);
+                $tanggal = now()->subDays($i)->toDateString();
 
-                // Input Catatan Iqra Harian
-                NilaiIqra::create([
-                    'santri_id' => $santri->id_santri,
-                    'user_id' => $guruList[array_rand($guruList)]->id,
-                    'semester_id' => $semesterAktif->id,
-                    'jilid' => 'Jilid ' . rand(1, 6),
-                    'halaman' => 'Halaman ' . rand(1, 30),
-                    'catatan_keterangan' => 'Kelancaran makhraj huruf sangat baik.',
-                    'tanggal_input' => $tanggal
-                ]);
-
-                // Input Setoran Hafalan (Acak 2 hari sekali)
-                if ($i % 2 == 0) {
-                    NilaiHafalan::create([
-                        'santri_id' => $santri->id_santri,
-                        'user_id' => $guruList[array_rand($guruList)]->id,
+                Absensi::firstOrCreate(
+                    [
+                        'santri_id' => $santriId,
                         'semester_id' => $semesterAktif->id,
-                        'nama_surah_atau_doa' => $surahPendek[array_rand($surahPendek)],
-                        'status_hafalan' => $predikat[array_rand($predikat)],
-                        'tanggal_setor' => $tanggal
-                    ]);
+                        'tanggal' => $tanggal,
+                    ],
+                    [
+                        'status' => $statusAbsen[array_rand($statusAbsen)],
+                    ]
+                );
+
+                NilaiIqra::firstOrCreate(
+                    [
+                        'santri_id' => $santriId,
+                        'semester_id' => $semesterAktif->id,
+                        'tanggal_input' => $tanggal,
+                    ],
+                    [
+                        'user_id' => $guruList[array_rand($guruList)]->id,
+                        'jilid' => 'Jilid ' . rand(1, 6),
+                        'halaman' => 'Halaman ' . rand(1, 30),
+                        'catatan_keterangan' => 'Kelancaran makhraj huruf sangat baik.',
+                    ]
+                );
+
+                if ($i % 2 === 0) {
+                    NilaiHafalan::firstOrCreate(
+                        [
+                            'santri_id' => $santriId,
+                            'semester_id' => $semesterAktif->id,
+                            'tanggal_setor' => $tanggal,
+                        ],
+                        [
+                            'user_id' => $guruList[array_rand($guruList)]->id,
+                            'nama_surah_atau_doa' => $surahPendek[array_rand($surahPendek)],
+                            'status_hafalan' => $predikat[array_rand($predikat)],
+                        ]
+                    );
                 }
             }
         }

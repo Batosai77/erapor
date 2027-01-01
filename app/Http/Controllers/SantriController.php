@@ -23,7 +23,7 @@ class SantriController extends Controller
                 $query->where(function ($q) use ($search) {
                     $q->where('nama_santri', 'like', "%{$search}%")
                         ->orWhere('nik', 'like', "%{$search}%")
-                        ->orWhere('nisn', 'like', "%{$search}%")
+                        ->orWhere('nis', 'like', "%{$search}%")
                         ->orWhere('nama_orang_tua', 'like', "%{$search}%")
                         ->orWhereHas('kelas', function ($kelasQuery) use ($search) {
                             $kelasQuery->where('nama_kelas', 'like', "%{$search}%");
@@ -48,9 +48,11 @@ class SantriController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_santri' => ['required', 'string', 'max:255'],
             'nik' => ['nullable', 'string', 'digits:16', Rule::unique('santris', 'nik')],
-            'nisn' => ['nullable', 'string', 'regex:/^\d+$/', 'max:20', Rule::unique('santris', 'nisn')],
+            'nis' => ['nullable', 'string', 'regex:/^\d+$/', 'max:20', Rule::unique('santris', 'nis')],
+            'tempat_lahir' => ['required', 'string', 'max:255'],
+            'tanggal_lahir' => ['required', 'date'],
+            'nama_santri' => ['required', 'string', 'max:255'],
             'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
             'nama_orang_tua' => ['required', 'string', 'max:255'],
             'tanggal_masuk' => ['required', 'date'],
@@ -85,13 +87,16 @@ class SantriController extends Controller
                 'digits:16',
                 Rule::unique('santris', 'nik')->ignore($santri->id_santri, 'id_santri'),
             ],
-            'nisn' => [
+            'nis' => [
                 'nullable',
                 'string',
                 'regex:/^\d+$/',
                 'max:20',
-                Rule::unique('santris', 'nisn')->ignore($santri->id_santri, 'id_santri'),
+                Rule::unique('santris', 'nis')->ignore($santri->id_santri, 'id_santri'),
             ],
+            'nama_santri' => ['required', 'string', 'max:255'],
+            'tempat_lahir' => ['required', 'string', 'max:255'],
+            'tanggal_lahir' => ['required', 'date'],
             'jenis_kelamin' => ['required', Rule::in(['L', 'P'])],
             'nama_orang_tua' => ['required', 'string', 'max:255'],
             'tanggal_masuk' => ['required', 'date'],
@@ -119,15 +124,15 @@ class SantriController extends Controller
     {
         $validated = $request->validate([
             'file_excel' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:5120'],
-            'tahun_masuk' => ['nullable', 'digits:4'],
+            'tanggal_masuk' => ['nullable', 'date'],
         ]);
 
-        $tahunMasuk = $validated['tahun_masuk'] ?? '2022';
+        $tanggalMasuk = $validated['tanggal_masuk'] ?? now()->toDateString();
 
         try {
-            Excel::import(new SantriImport($tahunMasuk), $request->file('file_excel'));
+            Excel::import(new SantriImport($tanggalMasuk), $request->file('file_excel'));
 
-            return back()->with('success', 'Data santri (termasuk NIK & NISN) berhasil diimpor!');
+            return back()->with('success', 'Data santri berhasil diimpor!');
         } catch (Throwable $e) {
             return back()->with('error', 'Gagal mengimpor data santri: '.$e->getMessage());
         }

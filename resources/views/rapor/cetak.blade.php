@@ -75,9 +75,9 @@
                         <td class="font-bold text-slate-800">{{ $santri->nama_santri }}</td>
                     </tr>
                     <tr>
-                        <td class="font-semibold text-slate-500">NIS / NISN</td>
+                        <td class="font-semibold text-slate-500">NIS</td>
                         <td class="text-center">:</td>
-                        <td class="font-medium text-slate-800">{{ $santri->nisn ?? '-' }}</td>
+                        <td class="font-medium text-slate-800">{{ $santri->nis ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td class="font-semibold text-slate-500">Jenis Kelamin</td>

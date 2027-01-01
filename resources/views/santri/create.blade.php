@@ -34,9 +34,25 @@
                         required>
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-slate-700">NISN (Opsional)</label>
-                    <input type="text" name="nisn" value="{{ old('nisn') }}" maxlength="20" inputmode="numeric"
+                    <label class="block text-sm font-medium text-slate-700">NIS (Opsional)</label>
+                    <input type="text" name="nis" value="{{ old('nis') }}" maxlength="20" inputmode="numeric"
                         placeholder="Contoh: 075920220037"
+                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Tempat Lahir</label>
+                    <input type="text" name="tempat_lahir" value="{{ old('tempat_lahir', $santri->tempat_lahir ?? '') }}"
+                        maxlength="100" placeholder="Contoh: Tegal"
+                        class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700">Tanggal Lahir</label>
+                    <input type="date" name="tanggal_lahir"
+                        value="{{ old('tanggal_lahir', isset($santri?->tanggal_lahir) ? \Illuminate\Support\Carbon::parse($santri->tanggal_lahir)->toDateString() : '') }}"
+                        max="{{ now()->toDateString() }}"
                         class="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg shadow-sm focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 text-sm">
                 </div>
             </div>

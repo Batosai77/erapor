@@ -12,9 +12,11 @@ class Santri extends Model
     protected $primaryKey = 'id_santri'; // Sesuai rancangan skripsi Anda
 
     protected $fillable = [
-        'nama_santri',
         'nik',
-        'nisn',
+        'nis',
+        'tempat_lahir',
+        'tanggal_lahir',
+        'nama_santri',
         'jenis_kelamin',
         'nama_orang_tua',
         'tanggal_masuk',

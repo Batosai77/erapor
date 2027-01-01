@@ -14,8 +14,10 @@ return new class extends Migration
     Schema::create('santris', function (Blueprint $table) {
         $table->id('id_santri'); // Primary Key sesuai rancangan Bab III Anda
         $table->string('nik', 20)->unique()->nullable();
-        $table->string('nisn', 20)->unique()->nullable();
+        $table->string('nis', 20)->unique()->nullable();
         $table->string('nama_santri');
+        $table->string('tempat_lahir', 255);
+        $table->date('tanggal_lahir');
         $table->enum('jenis_kelamin', ['L', 'P']);
         $table->string('nama_orang_tua');
         $table->date('tanggal_masuk');

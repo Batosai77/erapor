@@ -37,7 +37,7 @@
         <form action="{{ url('/santri') }}" method="GET" class="flex flex-1 max-w-md items-center gap-2">
             <div class="relative flex-1">
                 <input type="text" name="search" value="{{ $search }}"
-                    placeholder="Cari nama, NIK, NISN, wali, atau kelas..."
+                    placeholder="Cari nama, NIK, NIS, wali, atau kelas..."
                     class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
                 <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none"
                     stroke="currentColor" viewBox="0 0 24 24">
@@ -91,7 +91,7 @@
                 <thead class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase">
                     <tr>
                         <th class="px-6 py-3">Nama Santri</th>
-                        <th class="px-6 py-3">NIK / NISN</th>
+                        <th class="px-6 py-3">NIK / NIS</th>
                         <th class="px-6 py-3">Gender</th>
                         <th class="px-6 py-3">Wali / Orang Tua</th>
                         <th class="px-6 py-3">Kelas</th>
@@ -105,7 +105,7 @@
                             <td class="px-6 py-4 font-semibold text-slate-800">{{ $santri->nama_santri }}</td>
                             <td class="px-6 py-4 whitespace-nowrap text-xs">
                                 <div><span class="text-slate-400">NIK:</span> {{ $santri->nik ?? '-' }}</div>
-                                <div><span class="text-slate-400">NISN:</span> {{ $santri->nisn ?? '-' }}</div>
+                                <div><span class="text-slate-400">NIS:</span> {{ $santri->nis ?? '-' }}</div>
                             </td>
                             <td class="px-6 py-4">
                                 <span
