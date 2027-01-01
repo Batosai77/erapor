@@ -14,9 +14,24 @@ use Throwable;
 class SantriController extends Controller
 {
     // 1. Menampilkan Daftar Santri (Read)
-    public function index()
+    public function index(Request $request)
     {
-        $santris = Santri::with('kelas')->orderBy('nama_santri', 'asc')->get();
+        $search = trim((string) $request->input('search', ''));
+
+        $santris = Santri::with('kelas')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nama_santri', 'like', "%{$search}%")
+                        ->orWhere('nik', 'like', "%{$search}%")
+                        ->orWhere('nisn', 'like', "%{$search}%")
+                        ->orWhere('nama_orang_tua', 'like', "%{$search}%")
+                        ->orWhereHas('kelas', function ($kelasQuery) use ($search) {
+                            $kelasQuery->where('nama_kelas', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->orderBy('nama_santri', 'asc')
+            ->get();
 
         return view('santri.index', compact('santris'));
     }
