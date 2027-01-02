@@ -17,6 +17,7 @@ return new class extends Migration
         $table->string('email')->unique();
         $table->enum('role', ['Admin', 'Guru']); // Sesuai rancangan Tabel 3.4
         $table->string('password');
+        $table->boolean('is_active')->default(true);
         $table->timestamps(); 
         $table->rememberToken(); // Menghasilkan created_at dan updated_at
     });

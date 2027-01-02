@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Absensi;
+use App\Models\Guru;
 use App\Models\Kelas;
 use App\Models\NilaiHafalan;
 use App\Models\NilaiIqra;
@@ -16,32 +17,58 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. BUAT AKUN PENGGUNA (1 Admin & 8 Guru)
+        // 1. BUAT AKUN PENGGUNA (1 Admin & 8 Guru + Profil gurus)
         User::firstOrCreate(
             ['email' => 'admin@tpqalishlah.com'],
             [
                 'username' => 'admin_ishlah',
                 'role' => 'Admin',
                 'password' => Hash::make('password123'),
+                'is_active' => true,
             ]
         );
 
-        $namaGuru = [
-            'Ust. Ahmad', 'Ustadzah Fatimah', 'Ust. Lukman', 'Ustadzah Aisyah',
-            'Ust. Ridwan', 'Ustadzah Aminah', 'Ust. Hanif', 'Ustadzah Khadijah',
+        $dataGuru = [
+            ['nama' => 'Ust. Ahmad', 'jk' => 'L', 'tempat' => 'Tegal', 'tgl_lahir' => '1988-03-14', 'hp' => '081234567801', 'alamat' => 'Kedungsugih', 'mulai' => '2020-07-01', 'aktif' => true],
+            ['nama' => 'Ustadzah Fatimah', 'jk' => 'P', 'tempat' => 'Tegal', 'tgl_lahir' => '1992-08-21', 'hp' => '081234567802', 'alamat' => 'Kedungsugih', 'mulai' => '2021-01-10', 'aktif' => true],
+            ['nama' => 'Ust. Lukman', 'jk' => 'L', 'tempat' => 'Brebes', 'tgl_lahir' => '1986-11-05', 'hp' => '081234567803', 'alamat' => 'Kedungsugih', 'mulai' => '2019-07-15', 'aktif' => true],
+            ['nama' => 'Ustadzah Aisyah', 'jk' => 'P', 'tempat' => 'Tegal', 'tgl_lahir' => '1995-04-19', 'hp' => '081234567804', 'alamat' => 'Kedungsugih', 'mulai' => '2022-07-01', 'aktif' => true],
+            ['nama' => 'Ust. Ridwan', 'jk' => 'L', 'tempat' => 'Tegal', 'tgl_lahir' => '1990-12-02', 'hp' => '081234567805', 'alamat' => 'Kedungsugih', 'mulai' => '2021-08-01', 'aktif' => false],
+            ['nama' => 'Ustadzah Aminah', 'jk' => 'P', 'tempat' => 'Slawi', 'tgl_lahir' => '1994-06-27', 'hp' => '081234567806', 'alamat' => 'Kedungsugih', 'mulai' => '2023-01-15', 'aktif' => true],
+            ['nama' => 'Ust. Hanif', 'jk' => 'L', 'tempat' => 'Tegal', 'tgl_lahir' => '1991-09-11', 'hp' => '081234567807', 'alamat' => 'Kedungsugih', 'mulai' => '2022-02-01', 'aktif' => true],
+            ['nama' => 'Ustadzah Khadijah', 'jk' => 'P', 'tempat' => 'Tegal', 'tgl_lahir' => '1993-01-30', 'hp' => '081234567808', 'alamat' => 'Kedungsugih', 'mulai' => '2020-09-01', 'aktif' => true],
         ];
 
-        $guruList = [];
-        foreach ($namaGuru as $nama) {
-            $username = strtolower(str_replace([' ', '.'], '', $nama));
-            $guruList[] = User::firstOrCreate(
+        $guruUserList = [];
+        foreach ($dataGuru as $item) {
+            $username = strtolower(str_replace([' ', '.'], '', $item['nama']));
+
+            $user = User::firstOrCreate(
                 ['email' => $username . '@tpqalishlah.com'],
                 [
                     'username' => $username,
                     'role' => 'Guru',
                     'password' => Hash::make('password123'),
+                    'is_active' => $item['aktif'],
                 ]
             );
+
+            Guru::firstOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'nama_lengkap' => $item['nama'],
+                    'jenis_kelamin' => $item['jk'],
+                    'tempat_lahir' => $item['tempat'],
+                    'tanggal_lahir' => $item['tgl_lahir'],
+                    'no_hp' => $item['hp'],
+                    'alamat' => $item['alamat'],
+                    'tanggal_mulai_mengajar' => $item['mulai'],
+                ]
+            );
+
+            if ($user->is_active) {
+                $guruUserList[] = $user;
+            }
         }
 
         // 2. BUAT DATA KELAS (sesuai rombel pada Daftar_Santri (1).xlsx)
@@ -170,7 +197,7 @@ class DatabaseSeeder extends Seeder
                         'tanggal_input' => $tanggal,
                     ],
                     [
-                        'user_id' => $guruList[array_rand($guruList)]->id,
+                        'user_id' => $guruUserList[array_rand($guruUserList)]->id,
                         'jilid' => 'Jilid ' . rand(1, 6),
                         'halaman' => 'Halaman ' . rand(1, 30),
                         'catatan_keterangan' => 'Kelancaran makhraj huruf sangat baik.',
@@ -185,7 +212,7 @@ class DatabaseSeeder extends Seeder
                             'tanggal_setor' => $tanggal,
                         ],
                         [
-                            'user_id' => $guruList[array_rand($guruList)]->id,
+                            'user_id' => $guruUserList[array_rand($guruUserList)]->id,
                             'nama_surah_atau_doa' => $surahPendek[array_rand($surahPendek)],
                             'status_hafalan' => $predikat[array_rand($predikat)],
                         ]

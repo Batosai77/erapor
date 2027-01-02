@@ -2,97 +2,151 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Guru;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class GuruController extends Controller
 {
-    // Fungsi pembantu untuk memastikan hanya Admin yang bisa mengakses
-    private function pastikanAdmin()
+    private function pastikanAdmin(): void
     {
         if (Auth::user()->role !== 'Admin') {
             abort(403, 'Akses ditolak! Halaman ini hanya untuk Administrator.');
         }
     }
 
-    // 1. Menampilkan Daftar Guru (Read)
     public function index()
     {
         $this->pastikanAdmin();
-        $gurus = User::where('role', 'Guru')->orderBy('username', 'asc')->get();
+
+        $gurus = Guru::with('user')
+            ->orderBy('nama_lengkap')
+            ->get();
+
         return view('guru.index', compact('gurus'));
     }
 
-    // 2. Form Tambah Guru (Create)
     public function create()
     {
         $this->pastikanAdmin();
+
         return view('guru.create');
     }
 
-    // 3. Simpan Guru Baru (Store)
     public function store(Request $request)
     {
         $this->pastikanAdmin();
 
-        $request->validate([
-            'username' => 'required|string|max:255|unique:users',
-            'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:6',
+        $validated = $request->validate([
+            'username' => ['required', 'string', 'max:255', 'unique:users,username'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:6'],
+            'is_active' => ['required', 'boolean'],
+            'nama_lengkap' => ['required', 'string', 'max:150'],
+            'jenis_kelamin' => ['nullable', Rule::in(['L', 'P'])],
+            'tempat_lahir' => ['nullable', 'string', 'max:100'],
+            'tanggal_lahir' => ['nullable', 'date', 'before_or_equal:today'],
+            'no_hp' => ['nullable', 'string', 'max:20'],
+            'alamat' => ['nullable', 'string'],
+            'tanggal_mulai_mengajar' => ['nullable', 'date', 'before_or_equal:today'],
         ]);
 
-        User::create([
-            'username' => $request->username,
-            'email' => $request->email,
-            'role' => 'Guru',
-            'password' => Hash::make($request->password),
-        ]);
+        DB::transaction(function () use ($validated): void {
+            $user = User::create([
+                'username' => trim($validated['username']),
+                'email' => trim($validated['email']),
+                'role' => 'Guru',
+                'password' => Hash::make($validated['password']),
+                'is_active' => (bool) $validated['is_active'],
+            ]);
+
+            Guru::create([
+                'user_id' => $user->id,
+                'nama_lengkap' => $validated['nama_lengkap'],
+                'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
+                'tempat_lahir' => $validated['tempat_lahir'] ?? null,
+                'tanggal_lahir' => $validated['tanggal_lahir'] ?? null,
+                'no_hp' => $validated['no_hp'] ?? null,
+                'alamat' => $validated['alamat'] ?? null,
+                'tanggal_mulai_mengajar' => $validated['tanggal_mulai_mengajar'] ?? now()->toDateString(),
+            ]);
+        });
 
         return redirect('/guru')->with('success', 'Data Guru baru berhasil didaftarkan!');
     }
 
-    // 4. Form Edit Guru (Edit)
     public function edit($id)
     {
         $this->pastikanAdmin();
-        $guru = User::findOrFail($id);
+
+        $guru = Guru::with('user')->findOrFail($id);
+
         return view('guru.edit', compact('guru'));
     }
 
-    // 5. Perbarui Data Guru (Update)
     public function update(Request $request, $id)
     {
         $this->pastikanAdmin();
-        $guru = User::findOrFail($id);
 
-        $request->validate([
-            'username' => 'required|string|max:255|unique:users,username,' . $id,
-            'email' => 'required|string|email|max:255|unique:users,email,' . $id,
-            'password' => 'nullable|string|min:6',
+        $guru = Guru::with('user')->findOrFail($id);
+        $user = $guru->user;
+
+        $validated = $request->validate([
+            'username' => ['required', 'string', 'max:255', Rule::unique('users', 'username')->ignore($user->id)],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'password' => ['nullable', 'string', 'min:6'],
+            'is_active' => ['required', 'boolean'],
+            'nama_lengkap' => ['required', 'string', 'max:150'],
+            'jenis_kelamin' => ['nullable', Rule::in(['L', 'P'])],
+            'tempat_lahir' => ['nullable', 'string', 'max:100'],
+            'tanggal_lahir' => ['nullable', 'date', 'before_or_equal:today'],
+            'no_hp' => ['nullable', 'string', 'max:20'],
+            'alamat' => ['nullable', 'string'],
+            'tanggal_mulai_mengajar' => ['nullable', 'date', 'before_or_equal:today'],
         ]);
 
-        $data = [
-            'username' => $request->username,
-            'email' => $request->email,
-        ];
+        DB::transaction(function () use ($validated, $guru, $user): void {
+            $userData = [
+                'username' => trim($validated['username']),
+                'email' => trim($validated['email']),
+                'is_active' => (bool) $validated['is_active'],
+            ];
 
-        if ($request->filled('password')) {
-            $data['password'] = Hash::make($request->password);
-        }
+            if (! empty($validated['password'])) {
+                $userData['password'] = Hash::make($validated['password']);
+            }
 
-        $guru->update($data);
+            $user->update($userData);
+
+            $guru->update([
+                'nama_lengkap' => $validated['nama_lengkap'],
+                'jenis_kelamin' => $validated['jenis_kelamin'] ?? null,
+                'tempat_lahir' => $validated['tempat_lahir'] ?? null,
+                'tanggal_lahir' => $validated['tanggal_lahir'] ?? null,
+                'no_hp' => $validated['no_hp'] ?? null,
+                'alamat' => $validated['alamat'] ?? null,
+                'tanggal_mulai_mengajar' => $validated['tanggal_mulai_mengajar'] ?? null,
+            ]);
+        });
 
         return redirect('/guru')->with('success', 'Data Guru berhasil diperbarui!');
     }
 
-    // 6. Hapus Data Guru (Delete)
     public function destroy($id)
     {
         $this->pastikanAdmin();
-        $guru = User::findOrFail($id);
-        $guru->delete();
+
+        $guru = Guru::with('user')->findOrFail($id);
+
+        DB::transaction(function () use ($guru): void {
+            $user = $guru->user;
+            $guru->delete();
+            $user?->delete();
+        });
 
         return redirect('/guru')->with('success', 'Akun Guru berhasil dihapus.');
     }

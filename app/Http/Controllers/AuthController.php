@@ -17,18 +17,34 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'username' => 'required|string',
-            'password' => 'required|string',
+            'username' => ['required', 'string'],
+            'password' => ['required', 'string'],
         ]);
 
-        // Coba autentikasi menggunakan username & password
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        $attemptCredentials = [
+            'username' => trim($credentials['username']),
+            'password' => $credentials['password'],
+            'is_active' => true,
+        ];
+
+        if (Auth::attempt($attemptCredentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
 
             return redirect()->intended('dashboard');
         }
 
-        // Jika salah, kembali ke form dengan pesan eror
+        // Cek apakah username & password benar tetapi akun sedang nonaktif
+        if (Auth::validate([
+            'username' => $attemptCredentials['username'],
+            'password' => $attemptCredentials['password'],
+        ])) {
+            return back()
+                ->withErrors([
+                    'username' => 'Akun Anda sedang nonaktif. Hubungi Admin TPQ.',
+                ])
+                ->onlyInput('username', 'remember');
+        }
+
         return back()
             ->withErrors([
                 'username' => 'Username atau password yang Anda masukkan salah.',
